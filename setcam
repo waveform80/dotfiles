@@ -81,27 +81,22 @@ EOF
         0|bright)
             GAIN=16
             EXPOSURE=256
-            WB_TEMP=3000
             ;;
         1|day)
             GAIN=64
             EXPOSURE=256
-            WB_TEMP=3250
             ;;
         2|dim)
             GAIN=128
             EXPOSURE=256
-            WB_TEMP=3500
             ;;
         3|dark)
             GAIN=256
             EXPOSURE=256
-            WB_TEMP=4000
             ;;
         4|night)
             GAIN=256
             EXPOSURE=512
-            WB_TEMP=5000
             ;;
         cold)
             WB_TEMP=3000
