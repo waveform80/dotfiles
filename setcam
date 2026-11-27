@@ -62,40 +62,55 @@ EOF
             for dev in $DEVICES; do
                 v4l2-ctl \
                     -d $dev \
+                    --set-ctrl=led1_mode=3 \
+                    --set-ctrl=zoom_absolute=100 \
+                    --set-ctrl=brightness=128 \
+                    --set-ctrl=contrast=128 \
+                    --set-ctrl=saturation=128 \
                     --set-ctrl=backlight_compensation=0 \
                     --set-ctrl=power_line_frequency=1 \
                     --set-ctrl=auto_exposure=3 \
                     --set-ctrl=gain=0 \
                     --set-ctrl=saturation=128 \
                     --set-ctrl=focus_automatic_continuous=1 \
-                    --set-ctrl=exposure_dynamic_framerate=0
+                    --set-ctrl=exposure_dynamic_framerate=0 \
+                    --set-ctrl=white_balance_automatic=1
             done
             exit 0
             ;;
         0|bright)
             GAIN=16
             EXPOSURE=256
-            SATURATION=128
+            WB_TEMP=3000
             ;;
         1|day)
             GAIN=64
             EXPOSURE=256
-            SATURATION=128
+            WB_TEMP=3250
             ;;
         2|dim)
             GAIN=128
             EXPOSURE=256
-            SATURATION=160
+            WB_TEMP=3500
             ;;
         3|dark)
             GAIN=256
             EXPOSURE=256
-            SATURATION=160
+            WB_TEMP=4000
             ;;
         4|night)
             GAIN=256
             EXPOSURE=512
-            SATURATION=160
+            WB_TEMP=5000
+            ;;
+        cold)
+            WB_TEMP=3000
+            ;;
+        mid|default)
+            WB_TEMP=4000
+            ;;
+        warm)
+            WB_TEMP=5000
             ;;
         macro)
             FOCUS=120
@@ -103,7 +118,7 @@ EOF
         close)
             FOCUS=75
             ;;
-        default)
+        near)
             FOCUS=50
             ;;
         far|wide)
@@ -118,7 +133,7 @@ done
 
 GAIN=${GAIN:-$(v4l2-ctl --get-ctrl=gain | cut -f2 -d" ")}
 EXPOSURE=${EXPOSURE:-$(v4l2-ctl --get-ctrl=exposure_time_absolute | cut -f2 -d" ")}
-SATURATION=${SATURATION:-$(v4l2-ctl --get-ctrl=saturation | cut -f2 -d" ")}
+WB_TEMP=${WB_TEMP:-$(v4l2-ctrl --get-ctrl=white_balance_temperature | cut -f2 -d" ")}
 FOCUS=${FOCUS:-$(v4l2-ctl --get-ctrl=focus_absolute | cut -f2 -d" ")}
 
 if [ -n "$DEVICE" ]; then
@@ -128,13 +143,18 @@ for dev in $DEVICES; do
     # Compensate for backlight, 50Hz powerline frequency, and bump saturation
     v4l2-ctl \
         -d $dev \
+        --set-ctrl=zoom_absolute=100 \
+        --set-ctrl=brightness=128 \
+        --set-ctrl=contrast=128 \
+        --set-ctrl=saturation=128 \
         --set-ctrl=backlight_compensation=1 \
         --set-ctrl=power_line_frequency=1 \
         --set-ctrl=auto_exposure=1 \
         --set-ctrl=gain=$GAIN \
-        --set-ctrl=saturation=$SATURATION \
         --set-ctrl=focus_automatic_continuous=0 \
-        --set-ctrl=exposure_time_absolute=$EXPOSURE
+        --set-ctrl=exposure_time_absolute=$EXPOSURE \
+        --set-ctrl=white_balance_automatic=0 \
+        --set-ctrl=white_balance_temperature=$WB_TEMP
     # Focus must be set *after* auto-focus has been disabled
     v4l2-ctl -d $dev --set-ctrl=focus_absolute=$FOCUS
 done
